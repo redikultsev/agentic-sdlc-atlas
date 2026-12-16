@@ -206,6 +206,11 @@ The owner's point: a person or a local Claude Code session runs this repository'
     - **Fix.** Deleted the copies of runs that finished more than a day ago. A nightly Dokploy schedule in the Archon container now deletes copies older than 24 hours. The host backup excludes the folder.
     - **For our pack.** Polling workflows should not run as full workflow runs, or the engine must prune per-run snapshots once a run ends. Budget files per run when choosing a poll interval.
 
+40. **Update from dev f9d1d2b to dev 756ddad (875 commits, 0.19 and part of 0.20).**
+    - **What happened.** The rebuild from the new commit came up healthy, the pack's 33 workflows load and `unify-poll` / `unify-revisit` complete as before. Three surprises on the way. `ARCHON_USER_ID` names a CLI identity, not a user: the user id itself is mapped to a second user with no AI credential, so `doctor` and `ai list` reported no Claude login; the identity `operator` is the right one. `hold lift` is now `hold withdraw`, and `trigger fire` reports `holds` instead of `hold`. `trigger check` finds no bindings: our timer loop keeps them in `/.archon/bindings`, outside the directory the engine reads, and the files carry no `pack` key yet.
+    - **Fix.** Ran the CLI as `ARCHON_USER_ID=operator`; held new runs, backed up the database, rebuilt, withdrew the hold.
+    - **For our pack.** Re-apply the pack's bindings with `pack bindings --apply` and move to the engine's own wake schedule, so the hand-made timer loop goes. Rewrite any `approval:` gate as an attention wait before 0.20 removes it; our workflows use none today.
+
 ## Open
 
 - Entries 21–22 and 28–31: after the environment fixes, whether develop is red for real, and whether PR validation then records a pass.
