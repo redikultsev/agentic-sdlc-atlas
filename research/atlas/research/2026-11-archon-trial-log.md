@@ -201,6 +201,11 @@ The owner's point: a person or a local Claude Code session runs this repository'
 27. **Weak: the manual run form and the stalled-between-steps feel.**
     - **What happened.** Without bindings the Operator (or we) must re-run the queue after each answer. The web form for starting a workflow is a raw list of webhook fields.
 
+39. **Every run keeps a full copy of the workflow sources, and nothing removes it.**
+    - **What happened.** Each run writes `workspaces/<owner>/<repo>/workflow-source/runs/<run-id>/` with the bundled, global and installed workflows (about 465 files). The timer loop fires `unify-poll` every 5 minutes and `unify-revisit` every 15, about 376 runs a day. In 25 days that grew to 8,800 copies and 4.1 million files. A host backup that walks the volume slowed from minutes to over half an hour and failed nightly.
+    - **Fix.** Deleted the copies of runs that finished more than a day ago. A nightly Dokploy schedule in the Archon container now deletes copies older than 24 hours. The host backup excludes the folder.
+    - **For our pack.** Polling workflows should not run as full workflow runs, or the engine must prune per-run snapshots once a run ends. Budget files per run when choosing a poll interval.
+
 ## Open
 
 - Entries 21–22 and 28–31: after the environment fixes, whether develop is red for real, and whether PR validation then records a pass.
