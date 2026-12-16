@@ -211,6 +211,11 @@ The owner's point: a person or a local Claude Code session runs this repository'
     - **Fix.** Ran the CLI as `ARCHON_USER_ID=operator`; held new runs, backed up the database, rebuilt, withdrew the hold.
     - **For our pack.** Re-apply the pack's bindings with `pack bindings --apply` and move to the engine's own wake schedule, so the hand-made timer loop goes. Rewrite any `approval:` gate as an attention wait before 0.20 removes it; our workflows use none today.
 
+41. **Archon has no timer of its own inside a container; the pack's bindings now carry their pack.**
+    - **What happened.** `trigger schedule install` installs a launchd, systemd user or Task Scheduler job, and a container has none of them; the engine's guide says to drive `trigger fire --binding` from your own scheduler there. `pack bindings --apply` refused our nine binding files as written by hand (no `pack` key) although each matched the pack's own except for its directory. `trigger fire --config` now names a run config layer: a binding passed that way still fires, with a warning. A Dokploy redeploy whose only change is a compose `configs:` entry does not recreate the container, so the old loop kept running.
+    - **Fix.** Compared the pack's freshly written files with ours, then applied with `--force`; the loop fires with `--binding`; recreated the container with `docker compose up --force-recreate` under a hold.
+    - **For our pack.** In Docker the timer loop stays ours: keep it small and on `--binding`. The pack has no run-ended files, so `trigger check` reporting an empty triggers directory is expected.
+
 ## Open
 
 - Entries 21–22 and 28–31: after the environment fixes, whether develop is red for real, and whether PR validation then records a pass.
